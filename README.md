@@ -25,5 +25,5 @@ Import this repository in Vercel and add the same two environment variables (`NE
 
 1. Project setup ✅
 2. Accounts and listings (sign-up, profiles, posting items with photos, browse and search) ✅
-3. Messages and ratings (contact a seller, mark sold, 1–5 star ratings both ways)
+3. Messages and ratings (contact a seller, mark sold, 1–5 star ratings both ways) ✅
 4. Put it online for friends

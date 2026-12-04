@@ -40,6 +40,7 @@ export type Listing = {
   location: string | null;
   open_to_trades: boolean;
   status: "active" | "sold";
+  sold_to: string | null;
   photos: string[];
   created_at: string;
 };
@@ -53,7 +54,7 @@ export type Profile = {
 };
 
 export const LISTING_COLUMNS =
-  "id, seller_id, title, description, price, category, condition, location, open_to_trades, status, photos, created_at";
+  "id, seller_id, title, description, price, category, condition, location, open_to_trades, status, sold_to, photos, created_at";
 
 export function categoryLabel(value: string) {
   return CATEGORIES.find((c) => c.value === value)?.label ?? value;

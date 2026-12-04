@@ -18,6 +18,10 @@ import { Tag } from "@/components/listing-card";
 import { PhotoGallery } from "./photo-gallery";
 import { DeleteButton } from "./delete-button";
 import { Avatar } from "@/components/avatar";
+import { RatingLine } from "@/components/stars";
+import { RatingPanel } from "@/components/rating-panel";
+import { getRatingSummaries } from "@/lib/ratings";
+import { MessageSeller } from "./message-seller";
 
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
   return (
@@ -37,7 +41,7 @@ async function ListingDetail({ params }: Pick<PageProps<"/listings/[id]">, "para
   const [{ data }, user] = await Promise.all([
     supabase
       .from("listings")
-      .select(`${LISTING_COLUMNS}, seller:profiles(id, display_name, location, bio, created_at)`)
+      .select(`${LISTING_COLUMNS}, seller:profiles!listings_seller_id_fkey(id, display_name, location, bio, created_at)`)
       .eq("id", id)
       .maybeSingle(),
     getCurrentUser(),
@@ -46,6 +50,26 @@ async function ListingDetail({ params }: Pick<PageProps<"/listings/[id]">, "para
 
   const listing = data as unknown as Listing & { seller: Profile | null };
   const isOwner = user?.id === listing.seller_id;
+
+  // Who has messaged about this item: the owner picks the buyer from these;
+  // anyone else just needs to know whether they already have a conversation.
+  const [summaries, { data: convos }] = await Promise.all([
+    getRatingSummaries([listing.seller_id]),
+    user
+      ? supabase
+          .from("conversations")
+          .select("id, buyer_id, buyer:profiles!conversations_buyer_id_fkey(display_name)")
+          .eq("listing_id", listing.id)
+          .order("last_message_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+  ]);
+  const conversations = (convos ?? []) as unknown as {
+    id: string;
+    buyer_id: string;
+    buyer: { display_name: string } | null;
+  }[];
+  const myConversation = conversations.find((c) => c.buyer_id === user?.id);
+  const soldToName = conversations.find((c) => c.buyer_id === listing.sold_to)?.buyer?.display_name;
 
   return (
     <div className="grid gap-8 md:grid-cols-[3fr_2fr]">
@@ -92,34 +116,84 @@ async function ListingDetail({ params }: Pick<PageProps<"/listings/[id]">, "para
             <Avatar name={listing.seller.display_name} />
             <div>
               <p className="font-medium">{listing.seller.display_name}</p>
-              <p className="text-sm text-zinc-500">
-                Seller · ratings coming soon
+              <p className="text-sm">
+                <RatingLine label="Seller" summary={summaries.get(listing.seller_id)?.seller} />
               </p>
             </div>
           </Link>
         )}
 
+        <RatingPanel listing={listing} userId={user?.id} />
+
         {isOwner ? (
-          <div className="flex flex-col gap-3 rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
+          <div className="flex flex-col gap-4 rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
             <p className="text-sm font-medium">This is your listing</p>
-            <div className="flex flex-wrap gap-2">
-              <Link href={`/listings/${listing.id}/edit`} className={buttonClass}>
-                Edit
-              </Link>
-              <form action={setListingStatus}>
+
+            {conversations.length > 0 && (
+              <div className="flex flex-col gap-1 text-sm">
+                <p className="text-zinc-500">
+                  {conversations.length} {conversations.length === 1 ? "person has" : "people have"} messaged you about this:
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {conversations.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/messages/${c.id}`} className="rounded-full bg-white px-3 py-1 hover:underline dark:bg-zinc-800">
+                        {c.buyer?.display_name ?? "Someone"}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {listing.status === "sold" ? (
+              <div className="flex flex-col gap-2 text-sm">
+                <p>
+                  Marked sold{soldToName ? <> to <span className="font-medium">{soldToName}</span></> : null}.
+                </p>
+                <form action={setListingStatus}>
+                  <input type="hidden" name="id" value={listing.id} />
+                  <input type="hidden" name="status" value="active" />
+                  <button type="submit" className={secondaryButtonClass}>Mark as available again</button>
+                </form>
+              </div>
+            ) : (
+              <form action={setListingStatus} className="flex flex-col gap-2 text-sm">
                 <input type="hidden" name="id" value={listing.id} />
-                <input type="hidden" name="status" value={listing.status === "sold" ? "active" : "sold"} />
-                <button type="submit" className={secondaryButtonClass}>
-                  {listing.status === "sold" ? "Mark as available" : "Mark as sold"}
-                </button>
+                <input type="hidden" name="status" value="sold" />
+                <label className="flex flex-col gap-1">
+                  <span className="font-medium">Sold it? Who bought it?</span>
+                  <select name="sold_to" defaultValue={conversations[0]?.buyer_id ?? ""} className="rounded-md border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800">
+                    {conversations.map((c) => (
+                      <option key={c.buyer_id} value={c.buyer_id}>{c.buyer?.display_name ?? "Someone"}</option>
+                    ))}
+                    <option value="">Someone not on Marketplace</option>
+                  </select>
+                  <span className="text-xs text-zinc-500">Picking the buyer lets you both rate each other.</span>
+                </label>
+                <button type="submit" className={`${secondaryButtonClass} self-start`}>Mark as sold</button>
               </form>
+            )}
+
+            <div className="flex flex-wrap items-center gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+              <Link href={`/listings/${listing.id}/edit`} className={buttonClass}>Edit</Link>
+              <DeleteButton id={listing.id} />
             </div>
-            <DeleteButton id={listing.id} />
           </div>
-        ) : (
+        ) : myConversation ? (
+          <Link href={`/messages/${myConversation.id}`} className={buttonClass}>
+            Open your conversation with {listing.seller?.display_name ?? "the seller"}
+          </Link>
+        ) : listing.status !== "active" ? (
           <p className="rounded-lg bg-zinc-100 p-4 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
-            Messaging the seller is coming in the next update.
+            This item has sold.
           </p>
+        ) : user ? (
+          <MessageSeller listingId={listing.id} sellerName={listing.seller?.display_name ?? "the seller"} />
+        ) : (
+          <Link href={`/login?next=/listings/${listing.id}`} className={buttonClass}>
+            Log in to message the seller
+          </Link>
         )}
       </div>
     </div>

@@ -115,11 +115,15 @@ export async function setListingStatus(form: FormData) {
   if (!user) redirect("/login");
   const id = String(form.get("id") ?? "");
   const status = form.get("status") === "sold" ? "sold" : "active";
+  const soldTo = String(form.get("sold_to") ?? "");
 
   const supabase = await createClient();
   await supabase
     .from("listings")
-    .update({ status })
+    .update({
+      status,
+      sold_to: status === "sold" && /^[0-9a-f-]{36}$/i.test(soldTo) ? soldTo : null,
+    })
     .eq("id", id)
     .eq("seller_id", user.id);
   revalidatePath(`/listings/${id}`);
