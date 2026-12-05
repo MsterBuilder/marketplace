@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { safeNext } from "@/lib/auth";
 import { SignupForm } from "./signup-form";
 
-export const metadata = { title: "Sign up · Marketplace" };
+export const metadata = { title: "Sign up · ShopStark" };
 
 export default function SignupPage({ searchParams }: PageProps<"/signup">) {
   return (

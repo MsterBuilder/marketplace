@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/listings";
 import { ProfileForm } from "./profile-form";
 
-export const metadata = { title: "Edit profile · Marketplace" };
+export const metadata = { title: "Edit profile · ShopStark" };
 
 export default function EditProfilePage() {
   return (

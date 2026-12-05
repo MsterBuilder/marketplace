@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Marketplace",
+  title: "ShopStark",
   description: "Buy, sell or trade in Stark County, Ohio and adjacent counties, with buyer and seller ratings",
 };
 

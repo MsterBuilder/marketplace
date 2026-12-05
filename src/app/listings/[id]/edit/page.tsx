@@ -6,7 +6,7 @@ import { LISTING_COLUMNS, type Listing } from "@/lib/listings";
 import { updateListing } from "@/app/listings/actions";
 import { ListingForm } from "@/app/listings/listing-form";
 
-export const metadata = { title: "Edit listing · Marketplace" };
+export const metadata = { title: "Edit listing · ShopStark" };
 
 export default function EditListingPage({ params }: PageProps<"/listings/[id]/edit">) {
   return (

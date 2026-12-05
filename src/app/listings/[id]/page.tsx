@@ -167,7 +167,7 @@ async function ListingDetail({ params }: Pick<PageProps<"/listings/[id]">, "para
                     {conversations.map((c) => (
                       <option key={c.buyer_id} value={c.buyer_id}>{c.buyer?.display_name ?? "Someone"}</option>
                     ))}
-                    <option value="">Someone not on Marketplace</option>
+                    <option value="">Someone not on ShopStark</option>
                   </select>
                   <span className="text-xs text-zinc-500">Picking the buyer lets you both rate each other.</span>
                 </label>

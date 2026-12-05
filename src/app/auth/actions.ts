@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 
 const OUTSIDE_AREA =
-  "Sorry, Marketplace is only open to people in Stark County, Ohio and the counties around it right now.";
+  "Sorry, ShopStark is only open to people in Stark County, Ohio and the counties around it right now.";
 
 export type AuthState = { error?: string; message?: string; email?: string };
 

@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { createListing } from "@/app/listings/actions";
 import { ListingForm } from "@/app/listings/listing-form";
 
-export const metadata = { title: "Sell something · Marketplace" };
+export const metadata = { title: "Sell something · ShopStark" };
 
 export default function SellPage() {
   return (

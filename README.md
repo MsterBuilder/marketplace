@@ -1,6 +1,6 @@
-# Marketplace
+# ShopStark
 
-A prototype marketplace where people create an account and post items to buy, sell or trade (with an "open to trades" tag), and rate each other as buyers and sellers.
+A prototype marketplace for Stark County, Ohio where people create an account and post items to buy, sell or trade (with an "open to trades" tag), and rate each other as buyers and sellers.
 
 Built with [Next.js](https://nextjs.org) and [Supabase](https://supabase.com) (sign-in, database and photo storage), hosted on [Vercel](https://vercel.com).
 

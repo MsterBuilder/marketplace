@@ -11,7 +11,7 @@ export function SiteHeader() {
     <header className="border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
       <nav className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="text-lg font-bold tracking-tight">
-          Marketplace
+          ShopStark
         </Link>
         <div className="ml-auto flex items-center gap-3 text-sm">
           <Suspense fallback={<span className="h-9 w-24" />}>

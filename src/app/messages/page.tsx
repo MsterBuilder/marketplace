@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { photoUrl, timeAgo } from "@/lib/listings";
 import { CONVERSATION_COLUMNS, isUnread, type ConversationRow } from "@/lib/messages";
 
-export const metadata = { title: "Messages · Marketplace" };
+export const metadata = { title: "Messages · ShopStark" };
 
 type Row = ConversationRow & {
   listing: { title: string; photos: string[]; status: string } | null;
