@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Marketplace",
-  description: "Buy, sell or trade with buyer and seller ratings",
+  description: "Buy, sell or trade in Stark County, Ohio and adjacent counties, with buyer and seller ratings",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

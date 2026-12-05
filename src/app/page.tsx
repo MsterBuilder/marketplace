@@ -50,6 +50,13 @@ function toQuery(f: Filters, overrides: Partial<Filters> = {}) {
 export default function BrowsePage({ searchParams }: PageProps<"/">) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <section className="flex flex-col gap-1 rounded-lg bg-blue-50 px-4 py-3 text-blue-950 ring-1 ring-blue-200 dark:bg-blue-950/40 dark:text-blue-100 dark:ring-blue-900">
+        <p className="font-semibold">📍 For Stark County, Ohio and adjacent counties only</p>
+        <p className="text-sm">
+          Buy, sell and trade with neighbors in Stark, Summit, Portage, Mahoning, Columbiana,
+          Carroll, Tuscarawas, Holmes and Wayne counties. Sign-up needs a ZIP code in one of these counties.
+        </p>
+      </section>
       <Suspense fallback={<p className="text-zinc-500">Loading listings…</p>}>
         <Browse searchParams={searchParams} />
       </Suspense>
