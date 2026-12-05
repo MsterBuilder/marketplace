@@ -18,6 +18,9 @@ export function SignupForm({ next }: { next: string }) {
       <Field label="Email">
         <input name="email" type="email" autoComplete="email" required defaultValue={state.email} className={inputClass} />
       </Field>
+      <Field label="ZIP code" hint="Open to Stark County, Ohio and neighboring counties.">
+        <input name="zip_code" required inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{5}" maxLength={5} className={inputClass} />
+      </Field>
       <Field label="Password" hint="At least 8 characters.">
         <input name="password" type="password" autoComplete="new-password" required minLength={8} className={inputClass} />
       </Field>

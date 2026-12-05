@@ -22,7 +22,7 @@ async function Form() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("id, display_name, location, bio, created_at")
+    .select("id, display_name, location, bio, zip_code, created_at")
     .eq("id", user.id)
     .maybeSingle();
   if (!data)

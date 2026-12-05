@@ -50,6 +50,7 @@ export type Profile = {
   display_name: string;
   location: string | null;
   bio: string | null;
+  zip_code?: string | null;
   created_at: string;
 };
 

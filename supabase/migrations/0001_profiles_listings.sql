@@ -25,12 +25,18 @@ create policy "Users update their own profile" on public.profiles
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
-create or replace function public.handle_new_user()
+-- Only created if missing, so re-running this file never undoes the
+-- ZIP code check that 0003 adds to this function.
+do $do$
+begin
+  if to_regprocedure('public.handle_new_user()') is null then
+    execute $sql$
+create function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $fn$
 begin
   insert into public.profiles (id, display_name)
   values (
@@ -46,7 +52,11 @@ begin
   on conflict (id) do nothing;
   return new;
 end;
-$$;
+$fn$;
+    $sql$;
+  end if;
+end;
+$do$;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created

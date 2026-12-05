@@ -13,6 +13,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       <Field label="Your name">
         <input name="display_name" required maxLength={50} defaultValue={profile.display_name} className={inputClass} />
       </Field>
+      <Field label="ZIP code" hint="Stark County, Ohio or a neighboring county.">
+        <input name="zip_code" required inputMode="numeric" pattern="[0-9]{5}" maxLength={5} defaultValue={profile.zip_code ?? ""} className={inputClass} />
+      </Field>
       <Field label="Location" hint="Town or area, so buyers know if you're nearby.">
         <input name="location" maxLength={80} defaultValue={profile.location ?? ""} className={inputClass} />
       </Field>

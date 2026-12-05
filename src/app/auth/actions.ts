@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 
+const OUTSIDE_AREA =
+  "Sorry, Marketplace is only open to people in Stark County, Ohio and the counties around it right now.";
+
 export type AuthState = { error?: string; message?: string; email?: string };
 
 export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
@@ -30,10 +33,12 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const displayName = String(form.get("display_name") ?? "").trim();
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
+  const zip = String(form.get("zip_code") ?? "").trim().slice(0, 5);
 
   if (!displayName || displayName.length > 50)
     return { error: "Pick a name between 1 and 50 characters.", email };
   if (!email) return { error: "Enter your email.", email };
+  if (!/^\d{5}$/.test(zip)) return { error: "Enter your 5-digit ZIP code.", email };
   if (password.length < 8)
     return { error: "Use a password with at least 8 characters.", email };
 
@@ -44,11 +49,18 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const next = safeNext(form.get("next"));
 
   const supabase = await createClient();
+  const { data: allowed } = await supabase
+    .from("allowed_zip_codes")
+    .select("zip")
+    .eq("zip", zip)
+    .maybeSingle();
+  if (!allowed) return { error: OUTSIDE_AREA, email };
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { display_name: displayName },
+      data: { display_name: displayName, zip_code: zip },
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
@@ -56,7 +68,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     const msg =
       error.code === "user_already_exists"
         ? "There's already an account with that email. Try logging in."
-        : error.code === "over_email_send_rate_limit"
+        : error.code === "unexpected_failure" || /database error/i.test(error.message)
+          ? OUTSIDE_AREA
+          : error.code === "over_email_send_rate_limit"
           ? "Too many sign-up emails were sent just now. Try again in a little while."
           : error.message;
     return { error: msg, email };
